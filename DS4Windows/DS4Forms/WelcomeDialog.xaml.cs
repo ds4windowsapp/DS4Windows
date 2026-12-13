@@ -17,9 +17,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
+using System.Security.Cryptography;
 using System.Windows;
 using HttpProgress;
 using NonFormTimer = System.Timers.Timer;
@@ -31,6 +33,15 @@ namespace DS4WinWPF.DS4Forms
     /// </summary>
     public partial class WelcomeDialog : Window
     {
+        private static readonly Dictionary<string, string> InstallerHashes = new Dictionary<string, string>
+        {
+            { "ViGEmBus_Setup_1.16.116.exe", "9085683a44888e8c46c30d980b3bc0da3a44ffc482a31898ad999040fb7059cd" },
+            { "ViGEmBus_1.22.0_x64_x86_arm64.exe", "89220a7865076b342892f98865f3499fb7c4cfd673159e89d352c360fd014c6a" },
+            { "HidHide_1.5.230_x64.exe", "f4bbbcb82e6258641b887c74bc81c4c5f66e4aa811808dfc304347687b7605f6" },
+            { "FakerInput_0.1.0_x64.msi", "30cf218b624740a91be4fcca3adfb4550ba8cc8f31ac9625fe39d238e64d13ea" },
+            { "FakerInput_0.1.0_x86.msi", "0c0a01eef8c57c9b3db917131995a10adb3599cc643d2f27ad28d9511b96dec1" },
+        };
+
         private const string InstallerDL1_16 =
             "https://github.com/nefarius/ViGEmBus/releases/download/setup-v1.16.116/ViGEmBus_Setup_1.16.116.exe";
         private const string InstallerDLX64 =
@@ -116,6 +127,25 @@ namespace DS4WinWPF.DS4Forms
             }
         }
 
+        private bool IsExpectedInstaller(string path)
+        {
+            if (InstallerHashes.TryGetValue(Path.GetFileName(path), out string expectedHash))
+            {
+                using (var stream = File.OpenRead(path))
+                {
+                    string actualHash = Convert.ToHexString(SHA256.HashData(stream));
+                    if (string.Equals(actualHash, expectedHash, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            File.Delete(path);
+            MessageBox.Show(this, Translations.Strings.InstallerHashMismatch);
+            return false;
+        }
+
         private bool IsHidHideControlCompatible()
         {
             // HidHide requires Windows 10 (or later) x64
@@ -189,7 +219,7 @@ namespace DS4WinWPF.DS4Forms
             }
             success = false; // Reset for later check
 
-            if (File.Exists(finalFilename))
+            if (File.Exists(finalFilename) && IsExpectedInstaller(finalFilename))
             {
                 //vigemInstallBtn.Content = Properties.Resources.OpeningInstaller;
                 ProcessStartInfo startInfo = new ProcessStartInfo(finalFilename);
@@ -307,7 +337,7 @@ namespace DS4WinWPF.DS4Forms
             }
             success = false; // Reset for later check
 
-            if (File.Exists(finalFilename))
+            if (File.Exists(finalFilename) && IsExpectedInstaller(finalFilename))
             {
                 //vigemInstallBtn.Content = Properties.Resources.OpeningInstaller;
                 ProcessStartInfo startInfo = new ProcessStartInfo(finalFilename);
@@ -368,7 +398,7 @@ namespace DS4WinWPF.DS4Forms
 
         private void FakerInputInstallBtn_Click(object sender, RoutedEventArgs e)
         {
-            string tempFilePath = Path.Combine(Path.GetTempPath(), $"{installFileName}");
+            string tempFilePath = Path.Combine(Path.GetTempPath(), $"{instFakerInputFileName}");
             if (File.Exists(tempFilePath))
             {
                 File.Delete(tempFilePath);
@@ -413,7 +443,7 @@ namespace DS4WinWPF.DS4Forms
             }
             success = false; // Reset for later check
 
-            if (File.Exists(finalFilename))
+            if (File.Exists(finalFilename) && IsExpectedInstaller(finalFilename))
             {
                 //vigemInstallBtn.Content = Properties.Resources.OpeningInstaller;
                 ProcessStartInfo startInfo = new ProcessStartInfo(finalFilename);
