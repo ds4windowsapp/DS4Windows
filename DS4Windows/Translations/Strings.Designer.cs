@@ -1846,6 +1846,15 @@ namespace DS4WinWPF.Translations {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The downloaded installer is not the expected file, so it was not started. Download it yourself from the driver's official GitHub page..
+        /// </summary>
+        public static string InstallerHashMismatch {
+            get {
+                return ResourceManager.GetString("InstallerHashMismatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Intro.
         /// </summary>
         public static string Intro {

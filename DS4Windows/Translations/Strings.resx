@@ -1478,4 +1478,7 @@ Please click OK to confirm that you have read the message. Press Cancel to be re
   <data name="InverseMotors" xml:space="preserve">
     <value>Inverse motors</value>
   </data>
+  <data name="InstallerHashMismatch" xml:space="preserve">
+    <value>The downloaded installer is not the expected file, so it was not started. Download it yourself from the driver's official GitHub page.</value>
+  </data>
 </root>
