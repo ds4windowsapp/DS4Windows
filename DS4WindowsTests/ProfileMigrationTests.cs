@@ -89,6 +89,13 @@ namespace DS4WindowsTests
   <idleDisconnectTimeout>0</idleDisconnectTimeout>
   <outputDataToDS4>True</outputDataToDS4>
   <Color>0,0,255</Color>
+  <LeftStickDriftXAxis>0</LeftStickDriftXAxis>
+  <LeftStickDriftYAxis>0</LeftStickDriftYAxis>
+  <RightStickDriftXAxis>0</RightStickDriftXAxis>
+  <RightStickDriftYAxis>0</RightStickDriftYAxis>
+  <DebouncingMs>0</DebouncingMs>
+  <InverseRumbleMotors>false</InverseRumbleMotors>
+  <UseDs3PitchRollSim>false</UseDs3PitchRollSim>
   <RumbleBoost>100</RumbleBoost>
   <RumbleAutostopTime>0</RumbleAutostopTime>
   <LightbarMode>DS4Win</LightbarMode>
@@ -411,7 +418,7 @@ namespace DS4WindowsTests
 
             // Check that profile migration worked as expected
             string testMigratedProfileStr = ObtainConvertedJaysXML(tempStore);
-            Assert.AreEqual(ds4winJays2KingsExpectedMigratedProfile, testMigratedProfileStr);
+            Assert.AreEqual(ds4winJays2KingsExpectedMigratedProfile.ReplaceLineEndings(), testMigratedProfileStr.ReplaceLineEndings());
         }
 
         private string ObtainConvertedJaysXML(BackingStore tempStore)
