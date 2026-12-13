@@ -158,7 +158,6 @@ namespace DS4Windows.InputDevices
         protected new const int BT_OUTPUT_REPORT_LENGTH = 78;
         private new const int BT_INPUT_REPORT_LENGTH = 78;
         protected const int TOUCHPAD_DATA_OFFSET = 33;
-        private new const int BATTERY_MAX = 8;
 
         public new const byte SERIAL_FEATURE_ID = 9;
         public override byte SerialReportID { get => SERIAL_FEATURE_ID; }
@@ -374,6 +373,17 @@ namespace DS4Windows.InputDevices
             return result;
         }
 
+        public static int DecodeDualSenseBattery(byte status, int lastKnown)
+        {
+            int state = status >> 4;
+            return state switch
+            {
+                0 or 1 => BatteryPercent(status & 0x0F),
+                2 => 100,
+                _ => lastKnown,
+            };
+        }
+
         public override bool DisconnectBT(bool callRemoval = false)
         {
             return base.DisconnectBT(callRemoval);
@@ -514,10 +524,8 @@ namespace DS4Windows.InputDevices
                 bool syncWriteReport = conType != ConnectionType.BT;
                 //bool forceWrite = false;
 
-                int maxBatteryValue = 0;
                 int tempBattery = 0;
                 bool tempCharging = charging;
-                bool tempFull = false;
                 uint tempStamp = 0;
                 double elapsedDeltaTime = 0.0;
                 uint tempDelta = 0;
@@ -734,20 +742,7 @@ namespace DS4Windows.InputDevices
                             ChargingChanged?.Invoke(this, EventArgs.Empty);
                         }
 
-                        tempByte = inputReport[53 + reportOffset];
-                        tempFull = (tempByte & 0x20) != 0; // Check for Full status
-                        maxBatteryValue = BATTERY_MAX;
-                        if (tempFull)
-                        {
-                            // Full Charge flag found
-                            tempBattery = 100;
-                        }
-                        else
-                        {
-                            // Partial charge
-                            tempBattery = (tempByte & 0x0F) * 100 / maxBatteryValue;
-                            tempBattery = Math.Min(tempBattery, 100);
-                        }
+                        tempBattery = DecodeDualSenseBattery(inputReport[53 + reportOffset], battery);
 
                         if (tempBattery != battery)
                         {
